@@ -6,11 +6,38 @@ Merge WorkBuddy local groups and tasks across two accounts without deleting sour
 
 This project is an unofficial community skill. It is not affiliated with Tencent or WorkBuddy. It modifies a local SQLite database. Back up first.
 
+## Quick start (recommended)
+
+No UID lookup, no variables, no terminal commands. Let WorkBuddy install the skill, then tell it what you want in plain language.
+
+### 1. Ask WorkBuddy to install it
+
+Send this in the WorkBuddy chat:
+
+> Please install the WorkBuddy skill from this GitHub repository: https://github.com/sbf0124/workbuddy-account-data-merge . Tell me when it is ready to use.
+
+### 2. Describe the job
+
+After installation, send:
+
+> After switching accounts, my sidebar groups and tasks disappeared. Merge the groups and tasks from account A into my current account B. Back up first, dry-run, ask me to confirm before writing, then verify and tell me where the backup is and how to roll back.
+
+WorkBuddy follows `SKILL.md` in the repository and does the rest:
+
+- identifies source and target account UIDs;
+- backs up the database and writes a baseline;
+- dry-runs and shows the groups, tasks, and conflicts it plans to copy;
+- writes only after your confirmation;
+- verifies counts, references, and idempotency;
+- reports the backup path and rollback steps.
+
+You do not need to exit WorkBuddy or run commands yourself. Closing WorkBuddy is only needed when restoring a database backup.
+
 ## Execution model
 
-WorkBuddy invokes this skill directly in the conversation. Users do not need to leave WorkBuddy or run commands manually in a terminal. WorkBuddy follows `SKILL.md` and the configuration in this repository to drive local operations: identify accounts, back up, dry-run, apply, verify, and report rollback steps.
+WorkBuddy invokes this skill directly in the conversation. It reads `SKILL.md` and the configuration in this repository, then performs local account identification, backup, dry-run, merge, verification, and rollback reporting.
 
-A normal merge does not require exiting WorkBuddy. The backup uses SQLite's online backup API and writes run inside an explicit transaction, so the merge can happen while WorkBuddy is in use. Closing the app is only required when restoring a backup. Before any write, WorkBuddy shows the dry-run result and asks for explicit confirmation.
+A normal merge does not require exiting WorkBuddy. The backup uses SQLite's online backup API and writes run inside an explicit transaction. Before any write, WorkBuddy shows the dry-run result and asks for explicit confirmation.
 
 ## What it does
 
@@ -43,7 +70,11 @@ This skill does **not**:
 
 The merge script validates required tables and columns before writing. Do not bypass schema validation.
 
-## Install as a WorkBuddy skill
+## Manual install and DIY (optional)
+
+The rest is for people who want to control every step. Most users can stop reading here.
+
+### Manual install
 
 Download the release zip, then extract it so the final path is:
 
@@ -61,7 +92,7 @@ Project-level installation is also possible:
 
 Use user-level installation unless the skill must be shared with collaborators through a repository.
 
-## Quick start
+### Manual execution
 
 Set variables:
 

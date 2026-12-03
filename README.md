@@ -6,9 +6,36 @@
 
 本项目是非官方社区 Skill，与腾讯或 WorkBuddy 官方无关。它会修改本地 SQLite 数据库，请先备份。
 
+## 最快上手（推荐）
+
+不用查 UID，不用设变量，不用敲命令。让 WorkBuddy 装好这个 skill，然后用中文把事情说清楚。
+
+### 1. 让 WorkBuddy 安装
+
+在 WorkBuddy 对话框里发：
+
+> 请帮我安装这个 GitHub 仓库里的 WorkBuddy skill：https://github.com/sbf0124/workbuddy-account-data-merge 。安装完成后告诉我可以使用了。
+
+### 2. 直接说你要做什么
+
+安装完成后，在 WorkBuddy 里发：
+
+> 我切换账号后侧边栏分组和任务不见了。请帮我把账号 A 的分组和任务合并到当前账号 B。先备份、试运行，确认后再执行写入，最后校验并告诉我备份位置和回滚方法。
+
+WorkBuddy 会按仓库里的 `SKILL.md` 自动完成：
+
+- 识别源账号和目标账号的 UID；
+- 备份数据库并生成 baseline；
+- 试运行，展示准备复制的分组、任务和冲突；
+- 你确认后才执行写入；
+- 校验数量、引用关系和幂等性；
+- 给出备份路径和回滚步骤。
+
+你不需要退出 WorkBuddy，也不需要自己查 UID、设变量或执行命令。只有回滚恢复数据库时才需要关闭 WorkBuddy。
+
 ## 执行方式
 
-本 Skill 由 WorkBuddy 在对话中直接调用，不需要离开 WorkBuddy 去终端手工操作。WorkBuddy 按 GitHub 仓库中的 `SKILL.md` 及本说明的配置驱动本地操作：识别账号、备份、试运行、执行合并、校验并给出回滚路径。
+本 Skill 由 WorkBuddy 在对话中直接调用。WorkBuddy 读取 GitHub 仓库中的 `SKILL.md` 及本说明的配置，在本地执行账号识别、备份、试运行、合并、校验和回滚报告。
 
 正常合并流程不要求先退出 WorkBuddy。备份使用 SQLite 在线备份 API，合并写入在显式事务中完成，可以在 WorkBuddy 使用过程中执行。只有回滚恢复数据库时才需要关闭 WorkBuddy。写入前 WorkBuddy 会先展示试运行结果并取得你的明确确认。
 
@@ -43,7 +70,11 @@ WorkBuddy 把侧边栏分组存在 `~/.workbuddy/workbuddy.db` 的 `spaces` 表�
 
 合并脚本会在写入前校验必需的表和字段。不要绕过 schema 校验。
 
-## 安装为 WorkBuddy Skill
+## 手动安装与 DIY（可选）
+
+下面的内容只给想自己控制每一步的人用。普通用户用上面的对话方式就够了。
+
+### 手动安装
 
 下载 Release 中的 zip，解压后确保最终路径为：
 
@@ -61,7 +92,7 @@ WorkBuddy 把侧边栏分组存在 `~/.workbuddy/workbuddy.db` 的 `spaces` 表�
 
 除非需要随仓库共享给协作者，否则建议用用户级安装。
 
-## 快速开始
+### 手动执行
 
 设置变量：
 

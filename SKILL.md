@@ -40,6 +40,10 @@ Use this skill when the user reports any of the following:
 
 Do not use this skill for cloud account server data, account authentication repair, or WorkBuddy program files.
 
+## Example user request
+
+If the user says: “切换账号后分组和任务不见了，帮我从账号 A 合并到当前账号 B,” treat it as an invocation of this skill. Do not ask the user to run terminal commands, set variables, or look up UIDs. Run the workflow in the conversation and explain each step in Chinese.
+
 ## Safety gates
 
 - Treat `workbuddy.db` as personal data. Never upload it, paste it into chat, or commit it.

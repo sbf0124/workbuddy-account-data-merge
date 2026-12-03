@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file.
 - Remove “exit WorkBuddy” as a precondition for backup, dry-run, or merge.
 - Document the in-app execution model: WorkBuddy follows `SKILL.md` and repository configuration to perform local account, group, and task operations.
 - Add Chinese user-facing wording rules and clarify that closing WorkBuddy is only for rollback restore or an unresolved write lock.
+- Restructure README so the agent-based install-and-request flow comes first; move UID lookup, variables, and manual commands into an optional DIY section.
 
 ## 0.1.0 - 2026-12-03
 
