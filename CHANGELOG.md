@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+## 0.1.0 - 2026-12-03
+
+- Initial public release.
+- Add online SQLite backup and baseline generation.
+- Add dry-run-first cross-account merge with deterministic UUIDv5 IDs.
+- Add source-preserving copy for `spaces`, `sessions`, `space_folders`, and session-related rows.
+- Add idempotency ledger `account_sync_ledger`.
+- Add sidebar snapshot update for copied active tasks.
+- Add verification mode with count, integrity, and snapshot checks.
+- Add redacted reports by default.
+- Add synthetic database tests for dry-run, apply, idempotency, and name conflicts.
+- Add first-time GitHub publishing guide and pre-publish checklist.

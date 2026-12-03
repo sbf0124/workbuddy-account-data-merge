@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+
+# Build and packages
+build/
+dist/
+*.zip
+
+# Local WorkBuddy databases, logs and snapshots
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+sidebar-list-snapshot.json
+account-snapshot.json
+user-data-migration.json
+tasklist.json
+
+# Generated merge reports (may contain local UIDs and titles)
+baseline.json
+dry-run.json
+merge-result.json
+verify.json
+*-report.json
+
+# Credentials and keys
+*.token
+*.pem
+*.key
+*.crt
+id_rsa*
+id_ed25519*
+.env
+.env.*
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

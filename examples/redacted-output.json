@@ -1,0 +1,37 @@
+{
+  "mode": "verify",
+  "source_uid": "id-3f9a1c2b7e4d",
+  "target_uid": "id-8c1d6e0a4b92",
+  "counts": {
+    "source": {
+      "spaces": 8,
+      "sessions": 23,
+      "active_sessions": 18,
+      "space_folders": 8,
+      "session_usage": 14
+    },
+    "target": {
+      "spaces": 12,
+      "sessions": 32,
+      "active_sessions": 24,
+      "space_folders": 12,
+      "session_usage": 20
+    }
+  },
+  "integrity": {
+    "orphan_sessions": 0,
+    "orphan_space_folders": 0,
+    "broken_ledger_targets": 0,
+    "duplicate_ids": 0
+  },
+  "snapshot": {
+    "items": 29,
+    "unique_ids": 29,
+    "copied_active_present": 18,
+    "copied_active_expected": 18
+  },
+  "expectations": {
+    "source_unchanged": true,
+    "counts_pass": true
+  }
+}
