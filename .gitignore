@@ -43,6 +43,9 @@ id_ed25519*
 .env
 .env.*
 
+# Local workspace metadata
+.workbuddy/
+
 # Editor and OS files
 .idea/
 .vscode/
