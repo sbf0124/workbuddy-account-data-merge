@@ -1,5 +1,7 @@
 # WorkBuddy Account Data Merge
 
+English | [简体中文](README_zh.md)
+
 Merge WorkBuddy local groups and tasks across two accounts without deleting source data.
 
 This project is an unofficial community skill. It is not affiliated with Tencent or WorkBuddy. It modifies a local SQLite database. Back up first.
@@ -169,6 +171,7 @@ source_counts_after = source_counts_before
 workbuddy-account-data-merge/
 ├── SKILL.md
 ├── README.md
+├── README_zh.md
 ├── LICENSE
 ├── CHANGELOG.md
 ├── SECURITY.md

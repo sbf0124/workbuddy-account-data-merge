@@ -72,6 +72,7 @@ Validate the zip contents before release:
 ```text
 SKILL.md
 README.md
+README_zh.md
 LICENSE
 CHANGELOG.md
 SECURITY.md
