@@ -2,13 +2,13 @@
 
 ## Before applying
 
-- Exit WorkBuddy when possible.
+- Do not require the user to exit WorkBuddy. This skill is invoked inside WorkBuddy and the merge runs while the app is in use.
 - Run `scripts/backup_workbuddy.py`.
 - Run a dry-run and review conflicts.
 - Get explicit user confirmation.
 - Keep the backup directory until acceptance passes.
 
-The backup script uses SQLite's online backup API, so it can run while the app is open. Restoring, however, requires the app to be closed.
+The backup script uses SQLite's online backup API, so backup and merge can run while the app is open. Restoring a database backup is the only step that requires the app to be closed.
 
 ## What the merge changes
 
@@ -34,7 +34,7 @@ The merge wraps inserts in one `BEGIN IMMEDIATE` transaction. Any exception trig
 
 ## Rollback
 
-Close WorkBuddy first.
+Only for rollback: close WorkBuddy before restoring the database. This is not a precondition for backup, dry-run, or merge.
 
 ```bash
 BACKUP_DIR="<backup directory printed by backup_workbuddy.py>"

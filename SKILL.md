@@ -10,6 +10,25 @@ agent_created: true
 
 Diagnose and merge WorkBuddy local groups and tasks across two accounts without deleting source data. The skill handles account-scoped `spaces` and `sessions`, their related rows, sidebar snapshot entries, verification, and rollback.
 
+WorkBuddy invokes this skill directly from the conversation. It follows this `SKILL.md` and the repository configuration to perform local account, group, and task operations. Do not ask the user to leave WorkBuddy or run the scripts manually in a terminal during the normal flow.
+
+## Execution model
+
+- The user stays inside WorkBuddy and calls the skill. WorkBuddy reads this file and drives the local SQLite operations.
+- Read-only and dry-run steps happen first. A write requires `--apply --yes` plus explicit user confirmation.
+- A normal merge does not require exiting WorkBuddy. `backup_workbuddy.py` uses SQLite's online backup API, and the merge writes inside an explicit transaction.
+- Closing WorkBuddy is only required for rollback database restore or for an unresolved write lock. Never present it as a precondition for backup, dry-run, or apply.
+- Sidebar refresh is a UI concern. Reopen the sidebar in WorkBuddy first; restart only if the UI still does not update.
+
+## User-facing wording
+
+Use Chinese for user-facing messages. Keep them consistent with the execution model:
+
+- Before a write: “我先做试运行，不会改动数据。确认结果后再执行合并；源账号数据不会被删除。”
+- Never say: “请先退出 WorkBuddy” as a preparation step.
+- If the sidebar looks stale: “数据已经合并完成，请先在 WorkBuddy 中重新打开侧边栏。”
+- For rollback only: “恢复数据库备份需要关闭 WorkBuddy，这是回滚步骤，不是合并步骤。”
+
 ## When to use
 
 Use this skill when the user reports any of the following:
@@ -29,7 +48,7 @@ Do not use this skill for cloud account server data, account authentication repa
 - Require a backup directory created by `scripts/backup_workbuddy.py` before the first apply.
 - Stop when schema validation fails, source/target uids are missing, or a deterministic target ID collides.
 - Never delete rows. The merge copies source rows into the target account and leaves source data intact.
-- Do not switch WorkBuddy accounts or restart the app automatically. Tell the user to restart after the merge.
+- Do not switch WorkBuddy accounts or restart the app automatically. The merge completes inside WorkBuddy; a restart is only a fallback for a stale sidebar, not a merge step.
 
 ## Workflow
 

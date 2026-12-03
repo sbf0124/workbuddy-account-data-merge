@@ -1,71 +1,77 @@
-# WorkBuddy Account Data Merge
+# WorkBuddy 账号数据合并
 
-English | [简体中文](README_zh.md)
+简体中文 | [English](README_en.md)
 
-Merge WorkBuddy local groups and tasks across two accounts without deleting source data.
+跨两个 WorkBuddy 账号合并本地分组和任务，不删除源数据。
 
-This project is an unofficial community skill. It is not affiliated with Tencent or WorkBuddy. It modifies a local SQLite database. Back up first.
+本项目是非官方社区 Skill，与腾讯或 WorkBuddy 官方无关。它会修改本地 SQLite 数据库，请先备份。
 
-## What it does
+## 执行方式
 
-WorkBuddy stores sidebar groups in `spaces` and tasks in `sessions` inside `~/.workbuddy/workbuddy.db`. Both tables are filtered by `user_id`. After switching accounts, the other account's data still exists locally but becomes invisible.
+本 Skill 由 WorkBuddy 在对话中直接调用，不需要离开 WorkBuddy 去终端手工操作。WorkBuddy 按 GitHub 仓库中的 `SKILL.md` 及本说明的配置驱动本地操作：识别账号、备份、试运行、执行合并、校验并给出回滚路径。
 
-This skill:
+正常合并流程不要求先退出 WorkBuddy。备份使用 SQLite 在线备份 API，合并写入在显式事务中完成，可以在 WorkBuddy 使用过程中执行。只有回滚恢复数据库时才需要关闭 WorkBuddy。写入前 WorkBuddy 会先展示试运行结果并取得你的明确确认。
 
-- backs up the database and related files;
-- dry-runs a merge plan;
-- copies source groups/tasks into the target account with deterministic UUIDv5 IDs;
-- remaps `space_id` and related session rows;
-- appends copied active tasks to the target sidebar snapshot;
-- verifies counts, references, collisions, and idempotency;
-- provides rollback steps.
+## 功能说明
 
-This skill does **not**:
+WorkBuddy 把侧边栏分组存在 `~/.workbuddy/workbuddy.db` 的 `spaces` 表里，把任务存在 `sessions` 表里，两张表都按 `user_id` 过滤。切换账号后，另一个账号的数据虽然还在本地，但会变得不可见。
 
-- delete or move source account data;
-- touch cloud/server-side account data;
-- patch WorkBuddy application files;
-- automate login or account switching;
-- guarantee compatibility with untested WorkBuddy versions.
+本 Skill 会：
 
-## Compatibility
+- 备份数据库及相关文件；
+- 试运行合并计划；
+- 用确定性 UUIDv5 把源账号的分组和任务复制到目标账号；
+- 重映射 `space_id` 和相关 `session` 记录；
+- 把复制过来的活跃任务追加到目标侧边栏快照；
+- 校验数量、引用关系、ID 冲突和幂等性；
+- 提供回滚步骤。
 
-- WorkBuddy: tested on 5.12.2 (Windows)
-- Database: `~/.workbuddy/workbuddy.db`
-- Python: 3.9+
-- Git: any recent version
+本 Skill **不会**：
 
-The merge script validates required tables and columns before writing. Do not bypass schema validation.
+- 删除或搬走源账号数据；
+- 改动云端/服务端账号数据；
+- 修改 WorkBuddy 应用文件；
+- 自动完成登录或账号切换；
+- 保证兼容未经测试的 WorkBuddy 版本。
 
-## Install as a WorkBuddy skill
+## 兼容性
 
-Download the release zip, then extract it so the final path is:
+- WorkBuddy：已在 5.12.2（Windows）测试
+- 数据库：`~/.workbuddy/workbuddy.db`
+- Python：3.9+
+- Git：任意较新版本
+
+合并脚本会在写入前校验必需的表和字段。不要绕过 schema 校验。
+
+## 安装为 WorkBuddy Skill
+
+下载 Release 中的 zip，解压后确保最终路径为：
 
 ```text
 ~/.workbuddy/skills/workbuddy-account-data-merge/SKILL.md
 ```
 
-Or clone the repository and copy the `workbuddy-account-data-merge/` directory into `~/.workbuddy/skills/`.
+或者 clone 仓库，把 `workbuddy-account-data-merge/` 目录复制到 `~/.workbuddy/skills/`。
 
-Project-level installation is also possible:
+也支持项目级安装：
 
 ```text
-<project>/.workbuddy/skills/workbuddy-account-data-merge/
+<项目>/.workbuddy/skills/workbuddy-account-data-merge/
 ```
 
-Use user-level installation unless the skill must be shared with collaborators through a repository.
+除非需要随仓库共享给协作者，否则建议用用户级安装。
 
-## Quick start
+## 快速开始
 
-Set variables:
+设置变量：
 
 ```bash
 DB="$HOME/.workbuddy/workbuddy.db"
-SOURCE_UID="source-account-uid"
-TARGET_UID="target-account-uid"
+SOURCE_UID="源账号-uid"
+TARGET_UID="目标账号-uid"
 ```
 
-Find account UIDs:
+查看账号 UID：
 
 ```bash
 python - <<'PY'
@@ -81,7 +87,7 @@ for row in con.execute("select user_id, count(*) from sessions group by 1"):
 PY
 ```
 
-Back up:
+备份：
 
 ```bash
 python scripts/backup_workbuddy.py \
@@ -89,9 +95,9 @@ python scripts/backup_workbuddy.py \
   --out-dir "$HOME/.workbuddy/workbuddy-account-merge-backups"
 ```
 
-The command prints a `BACKUP_DIR` path. Save it.
+命令会输出 `BACKUP_DIR` 路径，记下来。
 
-Dry-run:
+试运行：
 
 ```bash
 python scripts/merge_workbuddy_accounts.py \
@@ -102,7 +108,7 @@ python scripts/merge_workbuddy_accounts.py \
   --json-out "$BACKUP_DIR/dry-run.json"
 ```
 
-Apply only after reviewing the dry-run and getting explicit user confirmation:
+只有查看过 dry-run 结果并获得用户明确确认后，才能执行写入：
 
 ```bash
 python scripts/merge_workbuddy_accounts.py \
@@ -114,7 +120,7 @@ python scripts/merge_workbuddy_accounts.py \
   --json-out "$BACKUP_DIR/merge-result.json"
 ```
 
-Verify:
+校验：
 
 ```bash
 python scripts/merge_workbuddy_accounts.py \
@@ -126,17 +132,17 @@ python scripts/merge_workbuddy_accounts.py \
   --json-out "$BACKUP_DIR/verify.json"
 ```
 
-Re-run the apply command once. The second run must report:
+再执行一次 apply 命令验证幂等性。第二次必须返回：
 
 ```json
 {"copied_spaces": 0, "copied_tasks": 0}
 ```
 
-Restart WorkBuddy to refresh the sidebar.
+数据合并在 WorkBuddy 中已完成。若侧边栏没有立即刷新，先在 WorkBuddy 中重新打开侧边栏；只有界面仍不更新时才需要重启 WorkBuddy。重启不是合并成功的必要条件。
 
-## Acceptance criteria
+## 验收标准
 
-All must pass:
+以下全部要通过：
 
 ```text
 expectations.source_unchanged = true
@@ -148,7 +154,7 @@ integrity.duplicate_ids = 0
 snapshot.unique_ids = snapshot.items
 ```
 
-Expected counts:
+预期数量关系：
 
 ```text
 target_spaces_after = target_spaces_before + source_spaces_before
@@ -157,21 +163,21 @@ target_active_after = target_active_before + source_active_before
 source_counts_after = source_counts_before
 ```
 
-## Safety
+## 安全说明
 
-- Exit WorkBuddy before merging when possible.
-- Keep the backup until the user confirms the result.
-- Never commit `workbuddy.db`, `*.db-wal`, `*.db-shm`, logs, snapshots, tokens, or real reports.
-- The default report is redacted. Use `--full-report` only when exposing local IDs and titles is acceptable.
-- Rollback instructions are in `references/safety-and-rollback.md`.
+- 不要把“退出 WorkBuddy”作为备份、试运行或合并的前置条件。
+- 在用户确认结果前，保留备份目录。
+- 绝不提交 `workbuddy.db`、`*.db-wal`、`*.db-shm`、日志、快照、令牌或真实报告。
+- 默认报告是脱敏的。只有在可接受暴露本地 ID 和标题时，才使用 `--full-report`。
+- 回滚步骤见 `references/safety-and-rollback.md`。
 
-## Repository layout
+## 仓库结构
 
 ```text
 workbuddy-account-data-merge/
 ├── SKILL.md
 ├── README.md
-├── README_zh.md
+├── README_en.md
 ├── LICENSE
 ├── CHANGELOG.md
 ├── SECURITY.md
@@ -191,10 +197,14 @@ workbuddy-account-data-merge/
     └── redacted-output.json
 ```
 
-## License
+## 发布步骤
 
-MIT. See `LICENSE`.
+首次发布到 GitHub 的完整操作（创建仓库、认证、打包 zip、发 Release）见 [PUBLISHING.md](PUBLISHING.md)。
 
-## Disclaimer
+## 许可证
 
-Use at your own risk. This tool changes local WorkBuddy data. Always back up before use. WorkBuddy is a trademark of its respective owner; this project is not endorsed or supported by them.
+MIT。见 `LICENSE`。
+
+## 免责声明
+
+使用风险自负。本工具会修改本地 WorkBuddy 数据，操作前务必备份。WorkBuddy 是其各自所有者的商标；本项目未获得官方认可或支持。
